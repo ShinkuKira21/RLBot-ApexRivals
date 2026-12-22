@@ -5,8 +5,8 @@ LAN match with bots through RLBot v5, without BakkesMod, and can others join it?
 
 It uses the game's own built-in bots, so no ApexRival bot is needed yet.
 
-**Status:** not yet tried in the real game. The host command comes from another
-project that sent it through BakkesMod, so sending it through RLBot may not work.
+**Status:** not yet tried in the real game. The host commands come from projects
+that sent them through BakkesMod, so sending them through RLBot may not work.
 
 ## What each PC needs
 
@@ -30,8 +30,18 @@ begin, and restart it normally before you play online again.
 3. The game loads an ordinary match, then the arena should reload as a LAN match.
 4. Join a team, then press Enter in the program. One bot should join each team.
 
-If the arena doesn't reload, create the LAN match from the game's own menus if it
-offers one, then press Enter. RLBot should still add the bots.
+If the arena doesn't reload, try the other two routes, in this order:
+
+```bash
+dotnet run -c Release -- host --route menu
+```
+
+```bash
+dotnet run -c Release -- host --route start
+```
+
+If the arena reloads when you press Enter, RLBot didn't see the LAN match and
+started an offline one instead. That counts as a fail.
 
 ## Test 2: a friend on the same network
 
@@ -52,12 +62,14 @@ usual port is 7777, UDP.
 ## Test 3: a friend elsewhere
 
 Repeat test 2 with both PCs on the same Tailscale network, using the host's
-Tailscale address.
+Tailscale address. RLBotServer also listens on TCP port 23234, so allow only UDP
+7777 between the PCs, and only use a network whose members you trust.
 
 ## Options
 
 | Option | Use |
 | --- | --- |
+| `--route open` | How to open the LAN match: `open` (default), `start` or `menu` |
 | `--launcher epic` | Epic on Windows. Also `heroic` or `legendary`. The default is `steam` |
 | `--launcher none` | The game is already running, started by RLBot |
 | `--bots 0` to `3` | Bots per team when hosting |

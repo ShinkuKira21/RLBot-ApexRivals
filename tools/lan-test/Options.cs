@@ -9,21 +9,36 @@ public enum Mode
     Join,
 }
 
+/// <summary>How the LAN match is opened. None of these is confirmed to work through RLBot yet.</summary>
+public enum HostRoute
+{
+    /// <summary>The "open" command, in the form Rocket Plugin builds it.</summary>
+    Open,
+
+    /// <summary>The "start" command, as used by RLMultiplayer.</summary>
+    Start,
+
+    /// <summary>The user creates the match in the game's own menus.</summary>
+    Menu,
+}
+
 /// <summary>What the user asked for on the command line.</summary>
 public sealed partial record Options(
     Mode Mode,
     string Address,
     string Map,
     int BotsPerTeam,
+    HostRoute Route,
     Launcher Launcher,
     string LauncherArg
 )
 {
     public const string Usage = """
         Usage:
-          lan-test host [--map Stadium_P] [--bots 1] [--launcher steam]
+          lan-test host [--route open] [--map Stadium_P] [--bots 1] [--launcher steam]
           lan-test join <address>[:port] [--launcher steam]
 
+        --route     how to open the LAN match: open, start, or menu to create it by hand
         --bots      built-in bots to add to each team, 0 to 3
         --launcher  steam, epic, heroic, legendary, or none if the game is already running
 
@@ -54,6 +69,7 @@ public sealed partial record Options(
 
         string map = "Stadium_P";
         int bots = 1;
+        var route = HostRoute.Open;
         string launcher = "steam";
         for (; next < args.Length; next += 2)
         {
@@ -66,6 +82,15 @@ public sealed partial record Options(
                     map = value;
                     break;
                 case "--bots" when mode == Mode.Host && int.TryParse(value, out bots) && bots is >= 0 and <= 3:
+                    break;
+                case "--route" when mode == Mode.Host:
+                    route = value switch
+                    {
+                        "open" => HostRoute.Open,
+                        "start" => HostRoute.Start,
+                        "menu" => HostRoute.Menu,
+                        _ => throw new ArgumentException($"Unknown route '{value}'."),
+                    };
                     break;
                 case "--launcher":
                     launcher = value;
@@ -83,7 +108,7 @@ public sealed partial record Options(
             "none" => (Launcher.NoLaunch, ""),
             _ => throw new ArgumentException($"Unknown launcher '{launcher}'."),
         };
-        return new Options(mode, address, map, bots, kind, arg);
+        return new Options(mode, address, map, bots, route, kind, arg);
     }
 
     // Both values end up inside a game console command, so only plain names and addresses get through.

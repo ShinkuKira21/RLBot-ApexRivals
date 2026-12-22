@@ -59,16 +59,32 @@ return 0;
 
 static void Host(RLBotInterface rlbot, Options options)
 {
-    Send(rlbot, $"start {options.Map}?Lan?Listen?game=TAGame.GameInfo_Soccar_TA?GameTags=PlayerCount8");
+    // A 4v4 room, because RLBot warns that bots can vanish after demolitions in smaller ones.
+    // BotsNone stops the game filling empty places with bots of its own.
+    const string rules = "game=TAGame.GameInfo_Soccar_TA?GameTags=BotsNone,PlayerCount8";
+    const string network = "NumPublicConnections=10?NumOpenPublicConnections=10?Lan?Listen";
 
     Console.WriteLine();
-    Console.WriteLine("If this worked, the arena reloads. Others on your network can now join with one of:");
+    if (options.Route == HostRoute.Menu)
+    {
+        Console.WriteLine("In the game, leave the match, then create a LAN match under Play > Private Match.");
+        Console.WriteLine("Choose 4v4 and leave the password empty.");
+    }
+    else
+    {
+        string verb = options.Route == HostRoute.Open ? "open" : "start";
+        Send(rlbot, $"{verb} {options.Map}?Playtest?{rules}?{network}");
+        Console.WriteLine("If this worked, the arena reloads.");
+    }
+    Console.WriteLine("Others on your network can now join with one of:");
     foreach (var address in LocalAddresses())
         Console.WriteLine($"  lan-test join {address}");
 
     Pause("Once you are in the arena and everyone has joined, press Enter to add the bots.");
     rlbot.StartMatch(BuildMatch(options, options.BotsPerTeam, ExistingMatchBehavior.ContinueAndSpawn));
     Console.WriteLine($"Asked RLBot for {options.BotsPerTeam} bot(s) on each team.");
+
+    Console.WriteLine("If the arena reloads now, RLBot did not see the LAN match and started an offline one.");
 
     Pause("Press Enter to end the match.");
     rlbot.StopMatch();
