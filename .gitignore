@@ -1,0 +1,5 @@
+# Local-only working notes (lane rules, roster, prompts); live in the main checkout
+/docs/local/
+
+# Secrets
+.env
