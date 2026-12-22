@@ -3,3 +3,6 @@
 
 # Secrets
 .env
+
+# Downloaded tools and run logs, per machine
+/workspaces/

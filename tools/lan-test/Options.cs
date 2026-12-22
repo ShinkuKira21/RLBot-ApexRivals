@@ -29,6 +29,7 @@ public sealed partial record Options(
     string Map,
     int BotsPerTeam,
     HostRoute Route,
+    bool ShowAddresses,
     Launcher Launcher,
     string LauncherArg
 )
@@ -39,6 +40,7 @@ public sealed partial record Options(
           lan-test join <address>[:port] [--launcher steam]
 
         --route     how to open the LAN match: open, start, or menu to create it by hand
+        --show-ip   yes to list this PC's addresses; hidden by default, for streaming
         --bots      built-in bots to add to each team, 0 to 3
         --launcher  steam, epic, heroic, legendary, or none if the game is already running
 
@@ -70,6 +72,7 @@ public sealed partial record Options(
         string map = "Stadium_P";
         int bots = 1;
         var route = HostRoute.Open;
+        bool showAddresses = false;
         string launcher = "steam";
         for (; next < args.Length; next += 2)
         {
@@ -92,6 +95,9 @@ public sealed partial record Options(
                         _ => throw new ArgumentException($"Unknown route '{value}'."),
                     };
                     break;
+                case "--show-ip" when mode == Mode.Host && value is "yes" or "no":
+                    showAddresses = value == "yes";
+                    break;
                 case "--launcher":
                     launcher = value;
                     break;
@@ -108,7 +114,7 @@ public sealed partial record Options(
             "none" => (Launcher.NoLaunch, ""),
             _ => throw new ArgumentException($"Unknown launcher '{launcher}'."),
         };
-        return new Options(mode, address, map, bots, route, kind, arg);
+        return new Options(mode, address, map, bots, route, showAddresses, kind, arg);
     }
 
     // Both values end up inside a game console command, so only plain names and addresses get through.

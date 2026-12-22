@@ -36,6 +36,8 @@ try
     watcher.OnFieldInfoCallback += _ => loaded.Set();
     watcher.OnGamePacketCallback += status.Show;
     watcher.ConnectAsMatchHost();
+    // RLBot sends no player updates until a client says it is ready.
+    watcher.SendInitComplete();
     watcher.Run(backgroundThread: true);
 
     if (!loaded.Wait(TimeSpan.FromMinutes(5)))
@@ -76,9 +78,16 @@ static void Host(RLBotInterface rlbot, Options options)
         Send(rlbot, $"{verb} {options.Map}?Playtest?{rules}?{network}");
         Console.WriteLine("If this worked, the arena reloads.");
     }
-    Console.WriteLine("Others on your network can now join with one of:");
-    foreach (var address in LocalAddresses())
-        Console.WriteLine($"  lan-test join {address}");
+    Console.WriteLine("Others on your network can now join with: lan-test join <this PC's address>");
+    if (options.ShowAddresses)
+    {
+        foreach (var address in LocalAddresses())
+            Console.WriteLine($"  {address}");
+    }
+    else
+    {
+        Console.WriteLine("Addresses are hidden in case you are streaming. Use --show-ip yes to list them.");
+    }
 
     Pause("Once you are in the arena and everyone has joined, press Enter to add the bots.");
     rlbot.StartMatch(BuildMatch(options, options.BotsPerTeam, ExistingMatchBehavior.ContinueAndSpawn));
@@ -100,6 +109,9 @@ static void Send(RLBotInterface rlbot, string command)
 {
     Console.WriteLine($"Sending to the game: {command}");
     rlbot.SendConsoleCommand(command);
+
+    // RLBot v5.0.1 only queues console commands. An empty game state makes it send the queue.
+    rlbot.SendGameState(new DesiredGameStateT { BallStates = [], CarStates = [] });
 }
 
 static void Pause(string message)

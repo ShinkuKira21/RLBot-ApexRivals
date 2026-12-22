@@ -5,8 +5,13 @@ LAN match with bots through RLBot v5, without BakkesMod, and can others join it?
 
 It uses the game's own built-in bots, so no ApexRival bot is needed yet.
 
-**Status:** not yet tried in the real game. The host commands come from projects
-that sent them through BakkesMod, so sending them through RLBot may not work.
+**Status, 22 December 2026:** test 1 works on Linux (Steam, Proton Experimental,
+RLBotServer v5.0.1) with the default route. The game opened UDP port 7777 and both
+built-in bots joined. Nobody has joined from another PC yet, and Windows hosting is
+untested.
+
+RLBot v5.0.1 only queues a console command. This program follows each one with an
+empty game state message, which makes RLBot send it to the game.
 
 ## What each PC needs
 
@@ -45,7 +50,8 @@ started an offline one instead. That counts as a fail.
 
 ## Test 2: a friend on the same network
 
-1. Host as above, but don't press Enter yet. The program lists your addresses.
+1. Host as above, but don't press Enter yet. Add `--show-ip yes`
+   to list your addresses. They are hidden by default, in case you are streaming.
 2. The other PC starts `RLBotServer`, then runs this with your address:
 
    ```bash
@@ -70,6 +76,7 @@ Tailscale address. RLBotServer also listens on TCP port 23234, so allow only UDP
 | Option | Use |
 | --- | --- |
 | `--route open` | How to open the LAN match: `open` (default), `start` or `menu` |
+| `--show-ip yes` | List the host PC's network addresses |
 | `--launcher epic` | Epic on Windows. Also `heroic` or `legendary`. The default is `steam` |
 | `--launcher none` | The game is already running, started by RLBot |
 | `--bots 0` to `3` | Bots per team when hosting |
