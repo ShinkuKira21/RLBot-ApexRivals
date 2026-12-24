@@ -26,6 +26,7 @@ public enum HostRoute
 public sealed partial record Options(
     Mode Mode,
     string Address,
+    string Password,
     string Map,
     int BotsPerTeam,
     HostRoute Route,
@@ -36,9 +37,10 @@ public sealed partial record Options(
 {
     public const string Usage = """
         Usage:
-          lan-test host [--route open] [--map Stadium_P] [--bots 1] [--launcher steam]
-          lan-test join <address>[:port] [--launcher steam]
+          lan-test host --password <password> [--route open] [--map Stadium_P] [--bots 1] [--launcher steam]
+          lan-test join <address>[:port] --password <password> [--launcher steam]
 
+        --password  the match password, letters and digits only; host and join must use the same one
         --route     how to open the LAN match: open, start, or menu to create it by hand
         --show-ip   yes to list this PC's addresses; hidden by default, for streaming
         --bots      built-in bots to add to each team, 0 to 3
@@ -69,6 +71,7 @@ public sealed partial record Options(
             next = 2;
         }
 
+        string password = "";
         string map = "Stadium_P";
         int bots = 1;
         var route = HostRoute.Open;
@@ -81,6 +84,9 @@ public sealed partial record Options(
             string value = args[next + 1];
             switch (args[next])
             {
+                case "--password" when PasswordPattern().IsMatch(value):
+                    password = value;
+                    break;
                 case "--map" when mode == Mode.Host && MapPattern().IsMatch(value):
                     map = value;
                     break;
@@ -106,6 +112,10 @@ public sealed partial record Options(
             }
         }
 
+        // Without a password in the command, the game expects one of its own that nobody is shown.
+        if (mode == Mode.Host && route != HostRoute.Menu && password == "")
+            throw new ArgumentException("Choose a password for the match with --password. Others need it to join.");
+
         var (kind, arg) = launcher switch
         {
             "steam" => (Launcher.Steam, ""),
@@ -114,12 +124,15 @@ public sealed partial record Options(
             "none" => (Launcher.NoLaunch, ""),
             _ => throw new ArgumentException($"Unknown launcher '{launcher}'."),
         };
-        return new Options(mode, address, map, bots, route, showAddresses, kind, arg);
+        return new Options(mode, address, password, map, bots, route, showAddresses, kind, arg);
     }
 
-    // Both values end up inside a game console command, so only plain names and addresses get through.
+    // These values end up inside a game console command, so only plain names and addresses get through.
     [GeneratedRegex(@"^[A-Za-z0-9.\-]+(:[0-9]{1,5})?\z")]
     private static partial Regex AddressPattern();
+
+    [GeneratedRegex(@"^[A-Za-z0-9]+\z")]
+    private static partial Regex PasswordPattern();
 
     [GeneratedRegex(@"^[A-Za-z0-9_]+\z")]
     private static partial Regex MapPattern();

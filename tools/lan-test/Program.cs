@@ -70,15 +70,15 @@ static void Host(RLBotInterface rlbot, Options options)
     if (options.Route == HostRoute.Menu)
     {
         Console.WriteLine("In the game, leave the match, then create a LAN match under Play > Private Match.");
-        Console.WriteLine("Choose 4v4 and leave the password empty.");
+        Console.WriteLine("Choose 4v4 and set the password that others will join with.");
     }
     else
     {
         string verb = options.Route == HostRoute.Open ? "open" : "start";
-        Send(rlbot, $"{verb} {options.Map}?Playtest?{rules}?{network}");
+        Send(rlbot, $"{verb} {options.Map}?Playtest?{rules}?Password={options.Password}?{network}");
         Console.WriteLine("If this worked, the arena reloads.");
     }
-    Console.WriteLine("Others on your network can now join with: lan-test join <this PC's address>");
+    Console.WriteLine("Others on your network can now join with: lan-test join <this PC's address> --password <password>");
     if (options.ShowAddresses)
     {
         foreach (var address in LocalAddresses())
@@ -101,7 +101,7 @@ static void Host(RLBotInterface rlbot, Options options)
 
 static void Join(RLBotInterface rlbot, Options options)
 {
-    Send(rlbot, $"open {options.Address}?Lan?Password=");
+    Send(rlbot, $"open {options.Address}?Lan?Password={options.Password}");
     Pause("If this worked, you land in the host's arena. Press Enter to close this program.");
 }
 
